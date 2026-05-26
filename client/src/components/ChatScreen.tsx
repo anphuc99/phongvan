@@ -23,6 +23,7 @@ const ChatScreen: React.FC<Props> = ({ config, onBack }) => {
   const [isFinished, setIsFinished] = useState(false);
   const [speakingId, setSpeakingId] = useState<string | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [isHideTextMode, setIsHideTextMode] = useState(false);
   const [sessionId] = useState(() => `session_${Date.now()}`);
 
   const messagesEndRef = useRef<HTMLDivElement>(null);
@@ -376,6 +377,14 @@ const ChatScreen: React.FC<Props> = ({ config, onBack }) => {
           </div>
         </div>
         <div className="chat-header-actions">
+          <button 
+            className={`btn-icon ${isHideTextMode ? 'active' : ''}`} 
+            onClick={() => setIsHideTextMode(!isHideTextMode)} 
+            title={isHideTextMode ? 'Hiển thị chữ' : 'Ẩn chữ (Luyện nghe)'}
+            style={isHideTextMode ? { color: 'var(--accent-primary)', borderColor: 'var(--accent-primary)' } : {}}
+          >
+            {isHideTextMode ? '👁️' : '🙈'}
+          </button>
           <button className="btn-icon" onClick={onBack} title="Quay lại">
             ✕
           </button>
@@ -389,6 +398,7 @@ const ChatScreen: React.FC<Props> = ({ config, onBack }) => {
             key={msg.id}
             message={msg}
             isSpeaking={speakingId === msg.id}
+            hideText={isHideTextMode}
           />
         ))}
 

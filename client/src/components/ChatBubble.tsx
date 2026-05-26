@@ -16,11 +16,13 @@ export interface ChatMessage {
 interface Props {
   message: ChatMessage;
   isSpeaking: boolean;
+  hideText?: boolean;
 }
 
-const ChatBubble: React.FC<Props> = ({ message, isSpeaking }) => {
+const ChatBubble: React.FC<Props> = ({ message, isSpeaking, hideText }) => {
   const [showTranslation, setShowTranslation] = useState(false);
   const [showFeedback, setShowFeedback] = useState(false);
+  const [isRevealed, setIsRevealed] = useState(false);
   const [isPlayingLocal, setIsPlayingLocal] = useState(false);
   const { playAudio, stopAudio } = useAudioPlayer();
 
@@ -45,9 +47,47 @@ const ChatBubble: React.FC<Props> = ({ message, isSpeaking }) => {
         )}
       </div>
 
-      <div className="bubble-text">{message.textEn}</div>
+      <div className="bubble-text" style={{ position: 'relative' }}>
+        <div 
+          style={hideText && normalizedSender !== 'user' && !isRevealed ? {
+            filter: 'blur(6px)',
+            opacity: 0.5,
+            userSelect: 'none',
+            transition: 'all 0.3s ease'
+          } : {}}
+        >
+          {message.textEn}
+        </div>
+        
+        {hideText && normalizedSender !== 'user' && !isRevealed && (
+          <div 
+            style={{ 
+              position: 'absolute', 
+              inset: 0, 
+              display: 'flex', 
+              alignItems: 'center', 
+              justifyContent: 'center', 
+              cursor: 'pointer',
+              zIndex: 1
+            }}
+            onClick={() => setIsRevealed(true)}
+            title="Nhấn để xem text"
+          >
+            <span style={{ 
+              background: 'var(--bg-card)', 
+              padding: '6px 12px', 
+              borderRadius: '20px', 
+              fontSize: 'var(--font-size-sm)',
+              border: '1px solid var(--border-subtle)',
+              boxShadow: '0 4px 12px rgba(0,0,0,0.2)'
+            }}>
+              👁️ Hiện text
+            </span>
+          </div>
+        )}
+      </div>
 
-      {showTranslation && message.textVi && (
+      {showTranslation && message.textVi && (!hideText || normalizedSender === 'user' || isRevealed) && (
         <div className="bubble-translation">
           🇻🇳 {message.textVi}
         </div>
