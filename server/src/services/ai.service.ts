@@ -121,20 +121,40 @@ export async function generatePassiveTurn(
     systemInstruction += `\n\nIMPORTANT SYSTEM NOTE: The conversation has reached near the maximum length. The interviewer should NOW begin wrapping up naturally. If it is the interviewer's turn, ask the candidate: "Do you have any questions for me?" If the candidate already asked, answer briefly and say goodbye politely, then set isFinished to true.`;
   }
 
-  const model = genAI.getGenerativeModel({
-    model: 'gemini-3-flash-preview',
-    systemInstruction,
-    generationConfig: { temperature: 0.8 },
-  });
-
   const historyText = history.map(m => `${m.sender}: ${m.textEn}`).join('\n');
   const userMessage = history.length === 0
     ? 'Start the interview. Generate the first message.'
     : `Conversation history:\n${historyText}\n\nGenerate the next message.`;
 
-  const result = await model.generateContent(userMessage);
-  const text = result.response.text();
-  return parseAIResponse(text);
+  try {
+    const response = await fetch('http://127.0.0.1:11434/api/chat', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: process.env.OLLAMA_MODEL || 'llama3.1',
+        format: 'json',
+        messages: [
+          { role: 'system', content: systemInstruction },
+          { role: 'user', content: userMessage }
+        ],
+        stream: false,
+        options: {
+          temperature: 0.8
+        }
+      })
+    });
+
+    if (!response.ok) {
+      const errText = await response.text();
+      throw new Error(`Ollama API Error: ${response.status} - ${errText}`);
+    }
+
+    const data = (await response.json()) as { message: { content: string } };
+    return parseAIResponse(data.message.content);
+  } catch (error) {
+    console.error('[Passive Mode] Ollama generation failed:', error);
+    throw error;
+  }
 }
 
 // ─── Generate Active Mode first question ───────────────────────────────────
