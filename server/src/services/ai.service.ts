@@ -14,8 +14,8 @@ Configuration parameters:
 - IT Topic: ${topic}
 - Target English Level: ${level}
 ${context ? `- Interview Context / Focus: ${context}` : ''}
-  * Level A1: Use very basic, short sentences, simple present tense, common IT vocabulary. Slow-paced.
-  * Level A2: Use simple compound sentences, present/past tenses, basic technical explanations.
+  * Level A1: Use very basic, short sentences (5-7 words per sentence), simple present tense, common IT vocabulary. Slow-paced.
+  * Level A2: Use simple compound sentences (7-10 words per sentence), present/past tenses, basic technical explanations.
   * Level B1: Use complex sentences, express opinions, describe experiences, explain technical concepts with moderate vocabulary.
 
 Instructions:
@@ -88,8 +88,8 @@ export function buildActiveFirstQuestionPrompt(topic: string, level: string, con
 
 The interview uses English Level: ${level}.
 ${context ? `Interview Context / Focus: ${context}` : ''}
-  * Level A1: Use very basic, short sentences, simple present tense, common IT vocabulary.
-  * Level A2: Use simple compound sentences, present/past tenses, basic technical explanations.
+  * Level A1: Use very basic, short sentences (5-7 words per sentence), simple present tense, common IT vocabulary.
+  * Level A2: Use simple compound sentences (7-10 words per sentence), present/past tenses, basic technical explanations.
   * Level B1: Use complex sentences, express opinions, describe experiences, explain technical concepts with moderate vocabulary.
 
 Generate a warm opening greeting and your first interview question. Be professional and friendly.
